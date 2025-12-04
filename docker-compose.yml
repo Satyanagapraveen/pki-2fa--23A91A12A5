@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  app:
+    container_name: pki-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+
+    environment:
+      TZ: "UTC"
+
+    volumes:
+      # Persistent seed storage
+      - seed-data:/data
+
+      # Cron output logs
+      - cron-output:/cron
+
+      # Mount keys read-only (useful for local dev)
+      - ./student_private.pem:/app/student_private.pem:ro
+      - ./student_public.pem:/app/student_public.pem:ro
+      - ./instructor_public.pem:/app/instructor_public.pem:ro
+
+    restart: unless-stopped
+
+volumes:
+  seed-data:
+  cron-output:
